@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  service-a:
+    build: ./services/service-a
+    depends_on:
+      - jaeger
+    ports:
+      - "8081:8081"
+    environment:
+      - JAEGER_ENDPOINT=jaeger:4317
+  service-b:
+    build: ./services/service-b
+    ports:
+      - "8080:8080"
+    depends_on:
+      - service-a
+      - jaeger
+    environment:
+      - CALCULATION_SERVICE_URL=http://service-a:8081
+      - JAEGER_ENDPOINT=jaeger:4317
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    ports:
+      - "16686:16686"  # UI
+      - "4318:4318"    # OTLP HTTP
+      - "4317:4317"    # OTLP GRPC
